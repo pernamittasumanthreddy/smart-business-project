@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartBiz Agent — Sign In</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: -apple-system, "Segoe UI", system-ui, sans-serif; font-size: 14px; color: #1f2328; }
+
+    /* ══════════════════════════════════════
+       PAGE LAYOUT
+    ══════════════════════════════════════ */
+    .page { min-height: 100vh; display: flex; }
+
+    /* ══════════════════════════════════════
+       LEFT BRAND PANEL
+    ══════════════════════════════════════ */
+    .brand-panel {
+      width: 500px; flex-shrink: 0;
+      background: #0d1117;
+      display: flex; flex-direction: column;
+      padding: 44px 48px; position: relative; overflow: hidden;
+    }
+    @media (max-width: 860px) { .brand-panel { display: none; } }
+
+    /* animated grid background */
+    .brand-panel::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(29,106,229,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(29,106,229,.08) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: gridmove 20s linear infinite;
+    }
+    .brand-panel::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 30% 60%, rgba(29,106,229,.18) 0%, transparent 70%);
+    }
+    @keyframes gridmove { from { background-position: 0 0; } to { background-position: 40px 40px; } }
+
+    .brand-content { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; }
+
+    /* logo */
+    .brand-logo { display: flex; align-items: center; gap: 12px; margin-bottom: auto; }
+    .brand-logo-icon {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, #1d6ae5, #4d94ff);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 16px rgba(29,106,229,.4);
+    }
+    .brand-logo-icon svg { width: 24px; height: 24px; fill: #fff; }
+    .brand-logo-text strong { display: block; font-size: 17px; font-weight: 800; color: #f0f6ff; letter-spacing: -.3px; }
+    .brand-logo-text span   { font-size: 11px; color: #4d94ff; font-weight: 500; }
+
+    /* hero */
+    .brand-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 48px 0 40px; }
+    .brand-eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(29,106,229,.15); border: 1px solid rgba(29,106,229,.3);
+      color: #4d94ff; font-size: 11px; font-weight: 700; letter-spacing: .06em;
+      text-transform: uppercase; padding: 5px 12px; border-radius: 20px;
+      width: fit-content;
+    }
+    .brand-eyebrow span { width: 6px; height: 6px; background: #4d94ff; border-radius: 50%; animation: blink 2s ease-in-out infinite; }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+    .brand-hero h1 {
+      font-size: 38px; font-weight: 800; line-height: 1.18;
+      color: #f0f6ff; letter-spacing: -.5px;
+    }
+    .brand-hero h1 em { font-style: normal; color: #4d94ff; }
+    .brand-hero p { font-size: 15px; color: #6e7b8e; line-height: 1.75; max-width: 360px; }
+
+    /* stat row */
+    .brand-stats { display: flex; gap: 28px; }
+    .brand-stat-val { font-size: 22px; font-weight: 800; color: #f0f6ff; }
+    .brand-stat-lbl { font-size: 11px; color: #484f58; margin-top: 2px; }
+
+    /* feature list */
+    .brand-features { display: flex; flex-direction: column; gap: 12px; }
+    .brand-feature {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 10px;
+      background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06);
+      transition: background .2s, border-color .2s;
+    }
+    .brand-feature:hover { background: rgba(29,106,229,.08); border-color: rgba(29,106,229,.2); }
+    .brand-feature-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: rgba(29,106,229,.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-feature-icon svg { fill: #4d94ff; width: 17px; height: 17px; }
+    .brand-feature-text strong { font-size: 13px; font-weight: 600; color: #c9d1d9; display: block; }
+    .brand-feature-text span   { font-size: 11px; color: #484f58; }
+
+    /* footer */
+    .brand-footer { font-size: 11px; color: #30363d; display: flex; gap: 16px; }
+
+    /* ══════════════════════════════════════
+       RIGHT FORM PANEL
+    ══════════════════════════════════════ */
+    .form-panel {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      background: #f6f8fa; padding: 40px 24px;
+    }
+    .form-card { width: 100%; max-width: 430px; }
+
+    /* mobile logo */
+    .mobile-logo {
+      display: none; align-items: center; gap: 10px; margin-bottom: 28px;
+    }
+    @media (max-width: 860px) { .mobile-logo { display: flex; } }
+    .mobile-logo-icon {
+      width: 38px; height: 38px; background: linear-gradient(135deg, #1d6ae5, #4d94ff);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    }
+    .mobile-logo-icon svg { width: 21px; height: 21px; fill: #fff; }
+    .mobile-logo-text strong { display: block; font-size: 16px; font-weight: 800; color: #1f2328; }
+    .mobile-logo-text span   { font-size: 11px; color: #8b949e; }
+
+    /* card header */
+    .form-card-header { margin-bottom: 26px; }
+    .form-card-header h2 { font-size: 23px; font-weight: 800; color: #1f2328; letter-spacing: -.3px; margin-bottom: 5px; }
+    .form-card-header p  { font-size: 13px; color: #57606a; }
+
+    /* tabs */
+    .tabs {
+      display: flex; background: #eaeef2; border-radius: 9px;
+      padding: 3px; gap: 3px; margin-bottom: 22px;
+    }
+    .tab-btn {
+      flex: 1; padding: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+      border: none; background: transparent; color: #57606a; border-radius: 7px;
+      transition: background .15s, color .15s, box-shadow .15s;
+    }
+    .tab-btn.active {
+      background: #fff; color: #1d6ae5;
+      box-shadow: 0 1px 4px rgba(0,0,0,.12);
+    }
+
+    /* alert */
+    .alert-box {
+      display: none; align-items: center; gap: 9px; padding: 11px 14px;
+      border-radius: 8px; font-size: 13px; margin-bottom: 16px;
+    }
+    .alert-box.error   { background: #fff1f0; border: 1px solid #ffc9c9; color: #b91c1c; display: flex; }
+    .alert-box.success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; display: flex; }
+    .alert-box svg { flex-shrink: 0; }
+
+    /* form */
+    .auth-form { display: none; flex-direction: column; gap: 15px; }
+    .auth-form.active { display: flex; animation: fadein .2s ease; }
+    @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 12px; font-weight: 700; color: #1f2328; letter-spacing: .02em; }
+    .input-wrap { position: relative; }
+    .input-wrap .input-icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: #8b949e; pointer-events: none; display: flex;
+    }
+    .input-wrap .input-icon svg { width: 16px; height: 16px; fill: #8b949e; }
+    .form-group input {
+      width: 100%; padding: 11px 12px 11px 38px; border: 1.5px solid #d0d7de; border-radius: 8px;
+      font-size: 14px; font-family: inherit; color: #1f2328; background: #fff;
+      outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .form-group input:focus { border-color: #1d6ae5; box-shadow: 0 0 0 3px rgba(29,106,229,.1); }
+    .form-group input.no-icon { padding-left: 12px; }
+    .field-error { font-size: 11px; color: #b91c1c; margin-top: 3px; display: flex; align-items: center; gap: 4px; }
+
+    .form-row { display: flex; gap: 10px; }
+    .form-row .form-group { flex: 1; }
+
+    /* password toggle */
+    .pw-toggle {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: #8b949e; padding: 3px;
+      display: flex; border-radius: 4px;
+    }
+    .pw-toggle:hover { color: #57606a; }
+    .pw-toggle svg { width: 15px; height: 15px; fill: currentColor; }
+
+    /* strength */
+    .strength-track { height: 3px; background: #e5e7eb; border-radius: 2px; overflow: hidden; margin-top: 5px; }
+    .strength-fill  { height: 100%; border-radius: 2px; width: 0; transition: width .3s, background .3s; }
+    .strength-row   { display: flex; justify-content: space-between; margin-top: 3px; }
+    .strength-label { font-size: 11px; color: #8b949e; }
+
+    /* meta row */
+    .form-meta { display: flex; align-items: center; justify-content: space-between; }
+    .checkbox-label { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #57606a; cursor: pointer; }
+    .checkbox-label input[type=checkbox] { accent-color: #1d6ae5; width: 14px; height: 14px; }
+    .forgot-link { font-size: 12px; color: #1d6ae5; text-decoration: none; font-weight: 500; }
+    .forgot-link:hover { text-decoration: underline; }
+
+    /* submit */
+    .submit-btn {
+      padding: 12px; border: none; border-radius: 9px;
+      background: linear-gradient(135deg, #1d6ae5, #3b82f6);
+      color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: opacity .15s, transform .1s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 14px rgba(29,106,229,.35);
+    }
+    .submit-btn:hover { opacity: .93; transform: translateY(-1px); }
+    .submit-btn:active { transform: translateY(0); }
+    .submit-btn:disabled { background: #c9d0d8; box-shadow: none; cursor: not-allowed; transform: none; }
+    .submit-btn .spinner {
+      width: 17px; height: 17px; border: 2px solid rgba(255,255,255,.35);
+      border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; display: none;
+    }
+    .submit-btn.loading .spinner { display: block; }
+    .submit-btn.loading .btn-text { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* divider */
+    .divider { display: flex; align-items: center; gap: 10px; color: #8b949e; font-size: 12px; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
+
+    /* oauth */
+    .oauth-row { display: flex; gap: 10px; }
+    .oauth-btn {
+      flex: 1; padding: 10px; border: 1.5px solid #e5e7eb; border-radius: 8px;
+      background: #fff; cursor: pointer; font-size: 12px; font-weight: 600; color: #1f2328;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      transition: border-color .15s, background .15s; font-family: inherit;
+    }
+    .oauth-btn:hover { border-color: #1d6ae5; background: #f0f6ff; }
+    .oauth-btn svg { width: 16px; height: 16px; }
+
+    /* terms */
+    .terms-note { font-size: 11px; color: #8b949e; text-align: center; line-height: 1.6; }
+    .terms-note a { color: #1d6ae5; text-decoration: none; font-weight: 500; }
+
+    /* ── Free Trial Card ── */
+    .trial-sep {
+      display: flex; align-items: center; gap: 10px;
+      margin: 24px 0 0; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .06em; color: #8b949e;
+    }
+    .trial-sep::before, .trial-sep::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
+
+    .trial-card {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #0d1117 0%, #1c2333 100%);
+      border-radius: 12px; padding: 20px 22px;
+      border: 1px solid rgba(29,106,229,.25);
+      position: relative; overflow: hidden;
+    }
+    .trial-card::before {
+      content: '';
+      position: absolute; top: -40px; right: -40px;
+      width: 120px; height: 120px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(29,106,229,.2) 0%, transparent 70%);
+    }
+    .trial-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .trial-card-title { font-size: 15px; font-weight: 800; color: #e6edf3; margin-bottom: 4px; }
+    .trial-card-desc  { font-size: 12px; color: #6e7b8e; line-height: 1.55; max-width: 260px; }
+    .trial-badge-pill {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #1c1200; font-size: 10px; font-weight: 800;
+      padding: 4px 10px; border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+      letter-spacing: .04em; text-transform: uppercase;
+      box-shadow: 0 2px 8px rgba(245,158,11,.35);
+    }
+
+    .trial-perks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 14px; margin-bottom: 16px; }
+    .trial-perk { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #8b949e; }
+    .trial-perk-dot {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: rgba(45,164,78,.15); border: 1px solid rgba(45,164,78,.3);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .trial-perk-dot svg { fill: #2da44e; width: 10px; height: 10px; }
+
+    .trial-btn {
+      width: 100%; padding: 12px; border: none; border-radius: 9px;
+      background: linear-gradient(135deg, #1d6ae5, #4d94ff);
+      color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: opacity .15s, transform .1s;
+      box-shadow: 0 4px 14px rgba(29,106,229,.4);
+    }
+    .trial-btn:hover { opacity: .92; transform: translateY(-1px); }
+    .trial-btn .spinner {
+      width: 17px; height: 17px; border: 2px solid rgba(255,255,255,.35);
+      border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; display: none;
+    }
+    .trial-btn.loading .spinner { display: block; }
+    .trial-btn.loading .trial-btn-text { display: none; }
+    .trial-note { text-align: center; font-size: 11px; color: #484f58; margin-top: 10px; }
+    .trial-note strong { color: #8b949e; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ══════════════ LEFT BRAND ══════════════ -->
+  <div class="brand-panel">
+    <div class="brand-content">
+
+      <div class="brand-logo">
+        <div class="brand-logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        </div>
+        <div class="brand-logo-text">
+          <strong>SmartBiz Agent</strong>
+          <span>IBM WatsonX · Granite 4</span>
+        </div>
+      </div>
+
+      <div class="brand-hero">
+        <div class="brand-eyebrow"><span></span> Powered by IBM AI</div>
+        <h1>Your <em>AI-Powered</em><br>Business Advisor</h1>
+        <p>Get expert strategy, financial analysis, and growth insights — all in one intelligent platform built on IBM Granite 4.</p>
+
+        <div class="brand-stats">
+          <div>
+            <div class="brand-stat-val">10+</div>
+            <div class="brand-stat-lbl">Business domains</div>
+          </div>
+          <div>
+            <div class="brand-stat-val">∞</div>
+            <div class="brand-stat-lbl">AI-powered answers</div>
+          </div>
+          <div>
+            <div class="brand-stat-val">0</div>
+            <div class="brand-stat-lbl">Setup required</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-features">
+        <div class="brand-feature">
+          <div class="brand-feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          </div>
+          <div class="brand-feature-text">
+            <strong>Live Business Dashboard</strong>
+            <span>KPIs, activity feed, and session analytics</span>
+          </div>
+        </div>
+        <div class="brand-feature">
+          <div class="brand-feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+          </div>
+          <div class="brand-feature-text">
+            <strong>Contextual AI Chat</strong>
+            <span>Strategy, finance, ops — instant expert answers</span>
+          </div>
+        </div>
+        <div class="brand-feature">
+          <div class="brand-feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+          </div>
+          <div class="brand-feature-text">
+            <strong>Secure &amp; Private</strong>
+            <span>Session-isolated, token-authenticated access</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-footer">
+        <span>© 2025 SmartBiz Agent</span>
+        <span>·</span>
+        <span>IBM WatsonX Granite 4</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ RIGHT FORM ══════════════ -->
+  <div class="form-panel">
+    <div class="form-card">
+
+      <!-- Mobile logo -->
+      <div class="mobile-logo">
+        <div class="mobile-logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        </div>
+        <div class="mobile-logo-text">
+          <strong>SmartBiz Agent</strong>
+          <span>IBM WatsonX · Granite 4</span>
+        </div>
+      </div>
+
+      <div class="form-card-header">
+        <h2 id="formHeading">Welcome back</h2>
+        <p id="formSubheading">Sign in to your account to continue</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-signin" onclick="switchTab('signin')">Sign In</button>
+        <button class="tab-btn"        id="tab-signup" onclick="switchTab('signup')">Create Account</button>
+      </div>
+
+      <!-- Alert -->
+      <div class="alert-box" id="alertBox">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+        <span id="alertText"></span>
+      </div>
+
+      <!-- ── SIGN IN FORM ── -->
+      <form class="auth-form active" id="form-signin" onsubmit="handleSignIn(event)">
+        <div class="form-group">
+          <label for="si-email">Email address</label>
+          <div class="input-wrap">
+            <span class="input-icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
+            <input type="email" id="si-email" placeholder="you@company.com" autocomplete="email" required />
+          </div>
+          <div class="field-error" id="si-email-err"></div>
+        </div>
+        <div class="form-group">
+          <label for="si-password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2z"/></svg></span>
+            <input type="password" id="si-password" placeholder="Enter your password" autocomplete="current-password" required style="padding-right:40px" />
+            <button type="button" class="pw-toggle" onclick="togglePw('si-password', this)">
+              <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="form-meta">
+          <label class="checkbox-label"><input type="checkbox" id="si-remember" /> Remember me</label>
+          <a href="#" class="forgot-link" onclick="showForgot()">Forgot password?</a>
+        </div>
+        <button type="submit" class="submit-btn" id="si-btn">
+          <div class="spinner"></div>
+          <span class="btn-text">Sign In to Dashboard</span>
+        </button>
+        <div class="divider">or continue with</div>
+        <div class="oauth-row">
+          <button type="button" class="oauth-btn" onclick="oauthDemo()">
+            <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Google
+          </button>
+          <button type="button" class="oauth-btn" onclick="oauthDemo()">
+            <svg viewBox="0 0 24 24" fill="#0A66C2"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            LinkedIn
+          </button>
+        </div>
+      </form>
+
+      <!-- ── SIGN UP FORM ── -->
+      <form class="auth-form" id="form-signup" onsubmit="handleSignUp(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="su-first">First name</label>
+            <div class="input-wrap">
+              <span class="input-icon"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></span>
+              <input type="text" id="su-first" placeholder="Jane" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="su-last">Last name</label>
+            <div class="input-wrap">
+              <span class="input-icon"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></span>
+              <input type="text" id="su-last" placeholder="Smith" required />
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="su-email">Work email</label>
+          <div class="input-wrap">
+            <span class="input-icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
+            <input type="email" id="su-email" placeholder="jane@company.com" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="su-company">Company name</label>
+          <div class="input-wrap">
+            <span class="input-icon"><svg viewBox="0 0 24 24"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg></span>
+            <input type="text" id="su-company" placeholder="Acme Corp" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="su-password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2z"/></svg></span>
+            <input type="password" id="su-password" placeholder="Create a strong password" autocomplete="new-password" required oninput="checkStrength(this.value)" style="padding-right:40px" />
+            <button type="button" class="pw-toggle" onclick="togglePw('su-password', this)">
+              <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            </button>
+          </div>
+          <div class="strength-track"><div class="strength-fill" id="strengthFill"></div></div>
+          <div class="strength-row"><span class="strength-label" id="strengthLabel">Enter a password</span></div>
+        </div>
+        <button type="submit" class="submit-btn" id="su-btn">
+          <div class="spinner"></div>
+          <span class="btn-text">Create Free Account</span>
+        </button>
+        <div class="terms-note">
+          By signing up you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+        </div>
+      </form>
+
+      <!-- ── FREE TRIAL ── -->
+      <div class="trial-sep">No account? Try instantly</div>
+      <div class="trial-card">
+        <div class="trial-card-top">
+          <div>
+            <div class="trial-card-title">Start Free Trial</div>
+            <div class="trial-card-desc">Jump straight in — no signup, no credit card. Full AI access, instantly.</div>
+          </div>
+          <span class="trial-badge-pill">Free</span>
+        </div>
+        <div class="trial-perks">
+          <div class="trial-perk"><div class="trial-perk-dot"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg></div>10 AI messages</div>
+          <div class="trial-perk"><div class="trial-perk-dot"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg></div>Full chat access</div>
+          <div class="trial-perk"><div class="trial-perk-dot"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg></div>Business context</div>
+          <div class="trial-perk"><div class="trial-perk-dot"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg></div>No sign-up needed</div>
+        </div>
+        <button class="trial-btn" id="trialBtn" onclick="startFreeTrial()">
+          <div class="spinner"></div>
+          <span class="trial-btn-text">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-right:3px"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
+            Try for Free — No Sign Up Required
+          </span>
+        </button>
+        <div class="trial-note">Session only · <strong>Sign up free</strong> to save your history</div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+function switchTab(tab) {
+  ['signin','signup'].forEach(t => {
+    document.getElementById('form-' + t).classList.toggle('active', t === tab);
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+  });
+  clearAlert();
+  document.getElementById('formHeading').textContent    = tab === 'signin' ? 'Welcome back' : 'Create your account';
+  document.getElementById('formSubheading').textContent = tab === 'signin' ? 'Sign in to your account to continue' : 'Get started with SmartBiz Agent for free';
+}
+
+function togglePw(id, btn) {
+  const input = document.getElementById(id);
+  input.type  = input.type === 'text' ? 'password' : 'text';
+  btn.querySelector('svg').style.opacity = input.type === 'text' ? '.4' : '1';
+}
+
+function checkStrength(pw) {
+  const fill = document.getElementById('strengthFill'), label = document.getElementById('strengthLabel');
+  let s = 0;
+  if (pw.length >= 8) s++; if (/[A-Z]/.test(pw)) s++; if (/[0-9]/.test(pw)) s++; if (/[^A-Za-z0-9]/.test(pw)) s++;
+  const c = ['#da3633','#f59e0b','#2da44e','#1d6ae5'], l = ['Weak','Fair','Good','Strong'];
+  fill.style.width = (s * 25) + '%'; fill.style.background = c[s-1] || '#e5e7eb';
+  label.textContent = s ? l[s-1] : 'Enter a password'; label.style.color = c[s-1] || '#8b949e';
+}
+
+function showAlert(msg, type = 'error') {
+  const box = document.getElementById('alertBox');
+  box.className = 'alert-box ' + type;
+  document.getElementById('alertText').textContent = msg;
+}
+function clearAlert() { document.getElementById('alertBox').className = 'alert-box'; }
+
+async function handleSignIn(e) {
+  e.preventDefault(); clearAlert();
+  const btn = document.getElementById('si-btn');
+  btn.classList.add('loading'); btn.disabled = true;
+  try {
+    const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: document.getElementById('si-email').value.trim(), password: document.getElementById('si-password').value }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Invalid credentials');
+    localStorage.setItem('sba_token', d.token); localStorage.setItem('sba_user', JSON.stringify(d.user));
+    showAlert('Signing you in…', 'success');
+    setTimeout(() => { window.location.href = '/'; }, 600);
+  } catch(e) { showAlert(e.message); }
+  finally { btn.classList.remove('loading'); btn.disabled = false; }
+}
+
+async function handleSignUp(e) {
+  e.preventDefault(); clearAlert();
+  const pw = document.getElementById('su-password').value;
+  if (pw.length < 8) { showAlert('Password must be at least 8 characters.'); return; }
+  const btn = document.getElementById('su-btn');
+  btn.classList.add('loading'); btn.disabled = true;
+  try {
+    const r = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ firstName: document.getElementById('su-first').value.trim(), lastName: document.getElementById('su-last').value.trim(), email: document.getElementById('su-email').value.trim(), company: document.getElementById('su-company').value.trim(), password: pw }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Registration failed');
+    localStorage.setItem('sba_token', d.token); localStorage.setItem('sba_user', JSON.stringify(d.user));
+    showAlert('Account created! Redirecting…', 'success');
+    setTimeout(() => { window.location.href = '/'; }, 700);
+  } catch(e) { showAlert(e.message); }
+  finally { btn.classList.remove('loading'); btn.disabled = false; }
+}
+
+async function startFreeTrial() {
+  const btn = document.getElementById('trialBtn');
+  btn.classList.add('loading'); btn.disabled = true; clearAlert();
+  try {
+    const r = await fetch('/api/auth/trial', { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Could not start trial');
+    localStorage.setItem('sba_token', d.token); localStorage.setItem('sba_user', JSON.stringify(d.user)); localStorage.setItem('sba_is_trial', '1');
+    showAlert('Starting your free trial…', 'success');
+    setTimeout(() => { window.location.href = '/'; }, 600);
+  } catch(e) { showAlert(e.message); btn.classList.remove('loading'); btn.disabled = false; }
+}
+
+function showForgot() {
+  const email = document.getElementById('si-email').value.trim();
+  showAlert(email ? `Reset link sent to ${email} (demo mode).` : 'Enter your email above first.', email ? 'success' : 'error');
+}
+
+function oauthDemo() { showAlert('OAuth coming soon. Use email/password or free trial.'); }
+
+if (localStorage.getItem('sba_token')) window.location.href = '/';
+</script>
+</body>
+</html>
